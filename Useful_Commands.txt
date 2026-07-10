@@ -1,0 +1,28 @@
+cd 07_Working_Software
+python -m venv venv
+venv\Scripts\activate        # Windows
+pip install -r requirements.txt
+copy .env.example .env       # add OPENAI_API_KEY
+python -m database.init_db
+uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+
+cd C:\Users\GenAICHNSIRUSR62\Desktop\AI_Assistant\07_Working_Software
+venv\Scripts\activate
+uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+
+
+https://github.com/Thirupathi-ctrl/AI_Assistant
+
+git init
+git add .
+
+git config --global user.name "Thirupathi M"
+git config --global user.email "thirumadesh107@gmail.com"
+
+git config --global --list
+
+git commit -m "Initial commit"
+
+git branch -M main
+git remote add origin https://github.com/Thirupathi-ctrl/AI_Assistant
+git push -u origin main

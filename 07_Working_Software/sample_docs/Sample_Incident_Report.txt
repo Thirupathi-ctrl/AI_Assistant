@@ -1,0 +1,18 @@
+INCIDENT REPORT
+Date: 2026-07-10
+System: Knowledge Discovery Platform
+Severity: Medium
+
+Summary:
+- Users reported slow upload processing between 10:00–11:00.
+
+Observations:
+- Uploads > 20MB took 2–3 minutes to index.
+- After indexing, Q&A responses were normal.
+
+Temporary Mitigation:
+- Recommend uploading smaller files first for testing.
+
+Notes for testing RAG:
+- The platform stores documents per user.
+- Answers should include citations to uploaded documents.

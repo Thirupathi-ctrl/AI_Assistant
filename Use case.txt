@@ -1,0 +1,150 @@
+You are an AI expert specializing in knowledge discovery and decision support systems; please develop an AI-powered web application that ingests enterprise knowledge, uses Large Language Models for content understanding, employs semantic search for relevant information retrieval, and delivers summarized, source-backed answers and recommendations to assist user decision-making.
+
+The solution should enable users to upload documents, ask natural language questions, discover related knowledge, identify conflicting information, generate concise summaries, recommend next steps, and produce executive-ready insights while maintaining references to the original documents.
+
+A business analyst receives several documents related to a strategic initiative, including policy documents, operational procedures, project reports, meeting notes, and presentation decks. Instead of manually reviewing hundreds of pages, the analyst uploads all documents into the AI Knowledge Discovery & Decision Assistant. The application indexes all documents, extracts key entities, builds semantic understanding, retrieves relevant information, identifies conflicting statements, summarizes findings, recommends possible decisions, generates an executive summary, and cites the exact source documents supporting every answer. The analyst can quickly understand the available knowledge and make informed decisions without manually searching every document.
+
+The architecture of a Retrieval-Augmented Generation (RAG) system for enterprise document intelligence. Here's the workflow in the correct order:
+
+User uploads documents (PDFs, Word, Excel, PowerPoint, emails, etc.).
+AI document processing and parsing extracts text, tables, images, and document structure.
+Metadata and entity extraction identifies key entities, topics, relationships, and important concepts.
+Vector embedding generation converts the content into semantic vector representations.
+Enterprise knowledge index securely stores embeddings and metadata.
+User asks a natural language question about the uploaded knowledge.
+Semantic search (vector search) finds the most relevant document chunks.
+Relevant context retrieval (RAG) prepares the retrieved content for the LLM.
+LLM reasoning and knowledge synthesis analyzes the retrieved context and generates an answer.
+Conflict detection and recommendation engine identifies inconsistencies, assesses confidence, and suggests recommendations.
+AI-generated summary with sources provides a concise answer with citations and links to the source documents.
+Human review and decision support allows the user to validate insights and make informed decisions.
+
+
+A production-ready project structure would look like this:
+
+Enterprise-RAG-Solution/
+│
+├── 01_Functional_Requirements/
+│   ├── Functional_Requirements_Document.md
+│   ├── User_Stories.md
+│   ├── Personas.md
+│   ├── User_Journeys.md
+│   ├── Acceptance_Criteria.md
+│   └── PROMPT.md
+│
+├── 02_Architecture/
+│   ├── Application_Architecture.md
+│   ├── Technical_Architecture.md
+│   ├── Data_Flow.md
+│   ├── Security_Architecture.md
+│   ├── AI_Architecture.md
+│   ├── architecture.drawio
+│   ├── architecture.png
+│   └── PROMPT.md
+│
+├── 03_Database/
+│   ├── Logical_Model.md
+│   ├── Physical_Model.md
+│   ├── ER_Diagram.drawio
+│   ├── schema.sql
+│   ├── Data_Dictionary.xlsx
+│   ├── Sample_Data.sql
+│   └── PROMPT.md
+│
+├── 04_SSD/
+│   ├── Story_Decomposition.md
+│   ├── Epics.md
+│   ├── Workflows.md
+│   ├── Business_Rules.md
+│   ├── Validation_Rules.md
+│   └── PROMPT.md
+│
+├── 05_UI_UX/
+│   ├── Wireframes.pdf
+│   ├── Figma_Link.md
+│   ├── Screen_Specifications.md
+│   └── PROMPT.md
+│
+├── 06_SPECS/
+│   ├── YAML/
+│   ├── Markdown/
+│   ├── API_Specs/
+│   ├── File_Tree.md
+│   └── PROMPT.md
+│
+├── 07_Working_Software/
+│   ├── frontend/
+│   ├── backend/
+│   ├── database/
+│   ├── ai/
+│   ├── README.md
+│   └── PROMPT.md
+│
+├── 08_Testing/
+│   ├── Functional_Test_Cases.xlsx
+│   ├── Boundary_Test_Cases.csv
+│   ├── Security_Test_Cases.xlsx
+│   ├── AI_Test_Cases.xlsx
+│   └── PROMPT.md
+│
+├── 09_Traceability/
+│   ├── RTM.xlsx
+│   ├── Prompt_Traceability.xlsx
+│   ├── AI_Output_Traceability.xlsx
+│   └── PROMPT.md
+│
+└── 10_Code_Quality_Agent/
+    ├── Streamlit_App/
+    ├── Quality_Checklist.yaml
+    ├── Review_Report.md
+    ├── Quality_Scoring.md
+    └── PROMPT.md
+
+What should be inside every PROMPT.md
+
+Each deliverable should include the exact Markdown instructions that guided the LLM. For example:
+
+# AI Generation Instructions
+
+## Objective
+Generate a production-ready Functional Requirements Document for an Enterprise RAG application.
+
+## Include
+- Functional Requirements
+- Non-functional Requirements
+- Personas
+- User Stories
+- User Journeys
+- Business Rules
+- Acceptance Criteria
+- Assumptions
+- Constraints
+- Screen-level Requirements
+
+## Formatting
+- Markdown
+- Enterprise documentation standard
+- Numbered sections
+- Tables where appropriate
+- Traceability IDs
+
+## Quality
+- Production ready
+- No placeholder text
+- Consistent terminology
+- Developer ready
+
+I have TCS GenAI Lab custom URL with open AI API key need to integrate it through .env file. could you please create full working dynamic web application codes, so i can run it my local. Use HTML, CSS and fast API for backend
+
+What should we prioritize in the first implementation pass?
+
+Working software first (07_Working_Software) — runnable FastAPI + HTML/CSS app with core RAG features; scaffold other folders with PROMPT.md templates only
+Should the local app include user authentication?
+
+Basic auth (simple username/password for document isolation)
+
+I have AI Knowledge Discovery & Decision Assistant whic is sued to anayze the  documents , ca you give me sample documens PDF, Word, Excel, PowerPoint, TXT, for testing the application.
+
+can i have Function test script for my application and how to run it
+
+

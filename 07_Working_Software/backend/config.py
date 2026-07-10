@@ -25,7 +25,14 @@ class Settings(BaseSettings):
     upload_dir: str = str(BASE_DIR / "data" / "uploads")
     chunk_size: int = 1000
     chunk_overlap: int = 200
-    top_k_results: int = 8
+    top_k_results: int = 6
+    min_relevance_score: float = 0.35
+    analysis_chunk_limit: int = 24
+    max_context_chars: int = 32000
+    max_chunk_chars: int = 800
+    openai_timeout: int = 90
+    embedding_batch_size: int = 64
+    http_max_connections: int = 20
     session_max_age: int = 86400
 
 

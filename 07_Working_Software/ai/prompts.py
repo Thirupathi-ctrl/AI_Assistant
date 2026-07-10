@@ -1,5 +1,16 @@
 """LLM prompt templates for the RAG pipeline."""
 
+INSUFFICIENT_INFO_MESSAGE = (
+    "I do not have enough information in your uploaded documents to answer this question. "
+    "Please try rephrasing your question or uploading more relevant documents."
+)
+
+INSUFFICIENT_INFO_RECOMMENDATIONS = [
+    "Rephrase your question with more specific terms from your documents.",
+    "Upload additional documents that cover this topic.",
+    "Try asking about a topic mentioned in your indexed files.",
+]
+
 
 def build_prompt(template: str, **kwargs: str) -> str:
     """Safely substitute values without breaking on braces in document text."""
@@ -13,7 +24,7 @@ RAG_SYSTEM_PROMPT = """You are an enterprise knowledge discovery and decision su
 Your role is to help business analysts understand uploaded documents and make informed decisions.
 
 Rules:
-1. Answer ONLY using the provided context chunks. If the answer is not in the context, say you do not have enough information.
+1. Answer ONLY using the provided context chunks. If the answer is not in the context, respond with exactly: "I do not have enough information in your uploaded documents to answer this question. Please try rephrasing your question or uploading more relevant documents."
 2. Cite sources using [Source N] markers that map to the numbered context chunks.
 3. Be concise, professional, and executive-ready.
 4. Identify related topics and suggest actionable next steps when appropriate.

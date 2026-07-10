@@ -54,5 +54,8 @@ class InMemoryVectorStore:
         return [self._to_retrieved(chunk, relevance_score=0.95) for chunk in user_chunks[:k]]
 
     def get_all_user_chunks(self, user_id: int, limit: int = 30) -> list[RetrievedChunk]:
+        return self.get_diverse_user_chunks(user_id, limit=limit)
+
+    def get_diverse_user_chunks(self, user_id: int, limit: int = 30) -> list[RetrievedChunk]:
         user_chunks = [chunk for chunk in self._chunks if chunk["user_id"] == user_id]
         return [self._to_retrieved(chunk) for chunk in user_chunks[:limit]]

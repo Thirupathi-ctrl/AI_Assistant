@@ -26,9 +26,13 @@ pip install -r requirements-dev.txt
 
 ### Run all functional tests
 
+Run from the project root (`07_Working_Software`):
+
 ```powershell
 pytest tests/test_functional.py -v
 ```
+
+If you see `ModuleNotFoundError: No module named 'backend'`, ensure you are in the project root and `pytest.ini` exists (it sets `pythonpath = .`).
 
 ### Run one specific test
 

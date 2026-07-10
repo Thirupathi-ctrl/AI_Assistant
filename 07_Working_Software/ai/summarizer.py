@@ -4,23 +4,26 @@ import json
 
 from ai.embeddings import get_openai_client
 from ai.prompts import EXECUTIVE_SUMMARY_PROMPT, build_prompt
-from ai.retriever import RetrievedChunk, get_vector_store
+from ai.retriever import RetrievedChunk, get_vector_store, truncate_text
 from backend.config import get_settings
 from backend.schemas import ExecutiveSummaryResponse
 
 
 def _format_chunks(chunks: list[RetrievedChunk]) -> str:
+    settings = get_settings()
     lines: list[str] = []
     for chunk in chunks:
         page_info = f", Page {chunk.page_number}" if chunk.page_number else ""
-        lines.append(f"--- {chunk.document_name}{page_info} ---\n{chunk.content}\n")
-    return "\n".join(lines)
+        content = truncate_text(chunk.content, settings.max_chunk_chars)
+        lines.append(f"--- {chunk.document_name}{page_info} ---\n{content}\n")
+    context = "\n".join(lines)
+    return truncate_text(context, settings.max_context_chars)
 
 
 def generate_executive_summary(user_id: int) -> ExecutiveSummaryResponse:
     settings = get_settings()
     store = get_vector_store()
-    chunks = store.get_all_user_chunks(user_id, limit=50)
+    chunks = store.get_diverse_user_chunks(user_id, limit=settings.analysis_chunk_limit)
 
     if not chunks:
         return ExecutiveSummaryResponse(

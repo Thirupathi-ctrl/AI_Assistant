@@ -21,6 +21,12 @@ class RetrievedChunk:
     relevance_score: float
 
 
+def truncate_text(text: str, max_chars: int) -> str:
+    if len(text) <= max_chars:
+        return text
+    return text[:max_chars].rstrip() + "..."
+
+
 class VectorStore:
     def __init__(self):
         settings = get_settings()
@@ -75,6 +81,25 @@ class VectorStore:
         except Exception:
             pass
 
+    def _to_retrieved_chunk(
+        self,
+        chroma_id: str,
+        content: str,
+        meta: dict,
+        relevance_score: float,
+    ) -> RetrievedChunk:
+        page_raw = meta.get("page_number", "0")
+        page_number = int(page_raw) if page_raw and page_raw != "0" else None
+        return RetrievedChunk(
+            chroma_id=chroma_id,
+            content=content,
+            document_id=int(meta["document_id"]),
+            document_name=meta["document_name"],
+            page_number=page_number,
+            chunk_index=int(meta["chunk_index"]),
+            relevance_score=round(relevance_score, 4),
+        )
+
     def query(self, user_id: int, question: str, top_k: int | None = None) -> list[RetrievedChunk]:
         settings = get_settings()
         k = top_k or settings.top_k_results
@@ -94,48 +119,73 @@ class VectorStore:
             meta = results["metadatas"][0][i]
             distance = results["distances"][0][i] if results["distances"] else 1.0
             relevance = max(0.0, 1.0 - distance)
-            page_raw = meta.get("page_number", "0")
-            page_number = int(page_raw) if page_raw and page_raw != "0" else None
+            if relevance < settings.min_relevance_score:
+                continue
             retrieved.append(
-                RetrievedChunk(
+                self._to_retrieved_chunk(
                     chroma_id=chroma_id,
                     content=results["documents"][0][i],
-                    document_id=int(meta["document_id"]),
-                    document_name=meta["document_name"],
-                    page_number=page_number,
-                    chunk_index=int(meta["chunk_index"]),
-                    relevance_score=round(relevance, 4),
+                    meta=meta,
+                    relevance_score=relevance,
                 )
             )
         return retrieved
 
     def get_all_user_chunks(self, user_id: int, limit: int = 30) -> list[RetrievedChunk]:
+        return self.get_diverse_user_chunks(user_id, limit=limit)
+
+    def get_diverse_user_chunks(self, user_id: int, limit: int = 30) -> list[RetrievedChunk]:
+        """Sample chunks evenly across documents for balanced multi-doc analysis."""
         try:
             results = self._collection.get(
                 where={"user_id": str(user_id)},
-                include=["documents", "metadatas"],
-                limit=limit,
+                include=["metadatas"],
             )
         except Exception:
             return []
 
+        ids = results.get("ids", [])
+        metadatas = results.get("metadatas", [])
+        if not ids:
+            return []
+
+        doc_ids = sorted({int(meta["document_id"]) for meta in metadatas})
+        per_doc_limit = max(1, limit // len(doc_ids))
         chunks: list[RetrievedChunk] = []
-        for i, chroma_id in enumerate(results.get("ids", [])):
-            meta = results["metadatas"][i]
-            page_raw = meta.get("page_number", "0")
-            page_number = int(page_raw) if page_raw and page_raw != "0" else None
-            chunks.append(
-                RetrievedChunk(
-                    chroma_id=chroma_id,
-                    content=results["documents"][i],
-                    document_id=int(meta["document_id"]),
-                    document_name=meta["document_name"],
-                    page_number=page_number,
-                    chunk_index=int(meta["chunk_index"]),
-                    relevance_score=1.0,
+
+        for doc_id in doc_ids:
+            try:
+                doc_results = self._collection.get(
+                    where={"$and": [{"user_id": str(user_id)}, {"document_id": str(doc_id)}]},
+                    include=["documents", "metadatas"],
+                    limit=per_doc_limit,
                 )
+            except Exception:
+                continue
+
+            for i, chroma_id in enumerate(doc_results.get("ids", [])):
+                chunks.append(
+                    self._to_retrieved_chunk(
+                        chroma_id=chroma_id,
+                        content=doc_results["documents"][i],
+                        meta=doc_results["metadatas"][i],
+                        relevance_score=1.0,
+                    )
+                )
+
+        chunks.sort(key=lambda chunk: (chunk.document_id, chunk.chunk_index))
+        return chunks[:limit]
+
+    def get_document_ids(self, user_id: int) -> list[int]:
+        try:
+            results = self._collection.get(
+                where={"user_id": str(user_id)},
+                include=["metadatas"],
             )
-        return chunks
+        except Exception:
+            return []
+
+        return sorted({int(meta["document_id"]) for meta in results.get("metadatas", [])})
 
 
 _vector_store: VectorStore | None = None

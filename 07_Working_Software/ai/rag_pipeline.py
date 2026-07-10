@@ -1,24 +1,53 @@
 """RAG pipeline orchestration."""
 
 import json
+import re
 
 from ai.embeddings import get_openai_client
-from ai.prompts import RAG_SYSTEM_PROMPT, RAG_USER_PROMPT, build_prompt
-from ai.retriever import RetrievedChunk, get_vector_store
+from ai.prompts import (
+    INSUFFICIENT_INFO_MESSAGE,
+    INSUFFICIENT_INFO_RECOMMENDATIONS,
+    RAG_SYSTEM_PROMPT,
+    RAG_USER_PROMPT,
+    build_prompt,
+)
+from ai.retriever import RetrievedChunk, get_vector_store, truncate_text
 from backend.config import get_settings
 from backend.schemas import ChatQueryResponse, SourceItem
 
+_INSUFFICIENT_PATTERNS = (
+    "do not have enough",
+    "don't have enough",
+    "does not have enough",
+    "doesn't have enough",
+    "not enough information",
+    "no information",
+    "cannot answer",
+    "can't answer",
+    "unable to answer",
+    "unable to determine",
+    "not in the context",
+    "not found in",
+    "no relevant",
+    "insufficient information",
+    "i don't know",
+    "i do not know",
+)
+
 
 def _format_context(chunks: list[RetrievedChunk]) -> str:
+    settings = get_settings()
     lines: list[str] = []
     for i, chunk in enumerate(chunks, start=1):
         page_info = f", Page {chunk.page_number}" if chunk.page_number else ""
+        content = truncate_text(chunk.content, settings.max_chunk_chars)
         lines.append(
             f"[Source {i}] Document: {chunk.document_name}{page_info}\n"
             f"Relevance: {chunk.relevance_score:.2%}\n"
-            f"{chunk.content}\n"
+            f"{content}\n"
         )
-    return "\n".join(lines)
+    context = "\n".join(lines)
+    return truncate_text(context, settings.max_context_chars)
 
 
 def _build_sources(chunks: list[RetrievedChunk], source_refs: list[int]) -> list[SourceItem]:
@@ -50,19 +79,28 @@ def _build_sources(chunks: list[RetrievedChunk], source_refs: list[int]) -> list
     return sources
 
 
+def _is_insufficient_answer(answer: str) -> bool:
+    normalized = re.sub(r"\s+", " ", answer.strip().lower())
+    return any(pattern in normalized for pattern in _INSUFFICIENT_PATTERNS)
+
+
+def _insufficient_response() -> ChatQueryResponse:
+    return ChatQueryResponse(
+        answer=INSUFFICIENT_INFO_MESSAGE,
+        confidence="low",
+        sources=[],
+        related_topics=[],
+        recommendations=list(INSUFFICIENT_INFO_RECOMMENDATIONS),
+    )
+
+
 def answer_question(user_id: int, question: str) -> ChatQueryResponse:
     settings = get_settings()
     store = get_vector_store()
     chunks = store.query(user_id, question)
 
     if not chunks:
-        return ChatQueryResponse(
-            answer="I could not find relevant information in your uploaded documents. Please upload documents related to your question and try again.",
-            confidence="low",
-            sources=[],
-            related_topics=[],
-            recommendations=["Upload relevant policy documents, reports, or meeting notes.", "Rephrase your question with more specific terms."],
-        )
+        return _insufficient_response()
 
     context = _format_context(chunks)
     client = get_openai_client()
@@ -88,13 +126,19 @@ def answer_question(user_id: int, question: str) -> ChatQueryResponse:
             "recommendations": [],
         }
 
+    answer = data.get("answer", INSUFFICIENT_INFO_MESSAGE)
+    confidence = data.get("confidence", "medium")
+
+    if _is_insufficient_answer(answer):
+        return _insufficient_response()
+
     source_refs = data.get("source_refs", [])
     if not isinstance(source_refs, list):
         source_refs = []
 
     return ChatQueryResponse(
-        answer=data.get("answer", "Unable to generate an answer."),
-        confidence=data.get("confidence", "medium"),
+        answer=answer,
+        confidence=confidence,
         sources=_build_sources(chunks, source_refs),
         related_topics=data.get("related_topics", []),
         recommendations=data.get("recommendations", []),

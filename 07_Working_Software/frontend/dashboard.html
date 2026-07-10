@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Enterprise RAG</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>Enterprise RAG — Knowledge Discovery</h1>
+    <nav>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/chat">Q&amp;A Chat</a>
+      <a href="/analysis">Analysis</a>
+      <span class="user-info">Signed in as <strong id="user-display"></strong></span>
+      <button id="logout-btn" class="btn btn-secondary" style="padding:0.35rem 0.75rem;">Logout</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div id="alert"></div>
+
+    <div class="actions-row">
+      <a href="/chat" class="btn btn-primary">Start Q&amp;A</a>
+      <a href="/analysis" class="btn btn-secondary">Run Analysis</a>
+    </div>
+
+    <div class="card">
+      <h2>Upload Documents</h2>
+      <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1rem;">
+        Upload PDF, Word, Excel, PowerPoint, or text files. Documents are parsed, chunked, and indexed for semantic search.
+      </p>
+
+      <div id="upload-zone" class="upload-zone">
+        <div class="icon">📄</div>
+        <p id="file-label">Drag &amp; drop files here or click to browse</p>
+        <p style="font-size:0.8rem; margin-top:0.5rem;">Supported: PDF, DOCX, XLSX, PPTX, TXT, MD</p>
+      </div>
+      <input type="file" id="file-input" multiple accept=".pdf,.docx,.xlsx,.xls,.pptx,.txt,.md" class="hidden">
+      <button id="upload-btn" class="btn btn-primary">Upload &amp; Index</button>
+    </div>
+
+    <div class="card" style="margin-top:1.25rem;">
+      <h2>Your Documents</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Filename</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Pages</th>
+              <th>Uploaded</th>
+              <th>Error</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="doc-table-body">
+            <tr><td colspan="7" class="empty-state">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/upload.js"></script>
+</body>
+</html>

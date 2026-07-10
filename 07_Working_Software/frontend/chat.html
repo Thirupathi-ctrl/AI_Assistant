@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q&amp;A Chat — Enterprise RAG</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>Enterprise RAG — Q&amp;A Chat</h1>
+    <nav>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/chat">Q&amp;A Chat</a>
+      <a href="/analysis">Analysis</a>
+      <span class="user-info">Signed in as <strong id="user-display"></strong></span>
+      <button id="logout-btn" class="btn btn-secondary" style="padding:0.35rem 0.75rem;">Logout</button>
+    </nav>
+  </header>
+
+  <div class="chat-layout">
+    <aside class="chat-sidebar">
+      <button id="new-session-btn" class="btn btn-primary btn-block" style="margin-bottom:1rem;">+ New Session</button>
+      <h3>Sessions</h3>
+      <div id="session-list"></div>
+    </aside>
+
+    <main class="chat-main">
+      <div id="chat-messages" class="chat-messages">
+        <div class="empty-state">Loading sessions...</div>
+      </div>
+      <div class="chat-input-area">
+        <textarea id="question-input" placeholder="Ask a question about your uploaded documents..." rows="1"></textarea>
+        <button id="send-btn" class="btn btn-primary">Send</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/chat.js"></script>
+</body>
+</html>

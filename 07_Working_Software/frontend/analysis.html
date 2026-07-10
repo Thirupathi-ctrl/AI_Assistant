@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analysis — Enterprise RAG</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>Enterprise RAG — Analysis</h1>
+    <nav>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/chat">Q&amp;A Chat</a>
+      <a href="/analysis">Analysis</a>
+      <span class="user-info">Signed in as <strong id="user-display"></strong></span>
+      <button id="logout-btn" class="btn btn-secondary" style="padding:0.35rem 0.75rem;">Logout</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="analysis-grid">
+      <div class="analysis-card" style="grid-column: 1 / -1;">
+        <h3>Executive Summary</h3>
+        <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:0.75rem;">
+          Generate an executive-ready briefing from all indexed documents.
+        </p>
+        <button id="run-summary-btn" class="btn btn-primary">Generate Executive Summary</button>
+        <div id="summary-content" style="margin-top:1rem;">
+          <div class="empty-state">Click the button above to generate a summary.</div>
+        </div>
+      </div>
+
+      <div class="analysis-card">
+        <h3>Conflict Detection</h3>
+        <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:0.75rem;">
+          Identify contradictory or inconsistent statements across documents.
+        </p>
+        <button id="run-conflicts-btn" class="btn btn-primary">Detect Conflicts</button>
+        <div id="conflicts-content" style="margin-top:1rem;">
+          <div class="empty-state">Click the button above to run conflict analysis.</div>
+        </div>
+      </div>
+
+      <div class="analysis-card">
+        <h3>Key Entities &amp; Topics</h3>
+        <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:0.75rem;">
+          Automatically extracted from your indexed documents.
+        </p>
+        <div id="entities-content">
+          <div class="empty-state">Loading...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/analysis.js"></script>
+</body>
+</html>
